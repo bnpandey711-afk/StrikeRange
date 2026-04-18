@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Strike Range - Thermal Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a33 0%, #4a1e2c 70%, #b4532e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 40px 40px 32px 32px;
+            box-shadow: 0 25px 40px -10px black;
+            width: 100%;
+            max-width: 540px;
+            padding: 28px 24px 32px;
+            border: 1px solid rgba(255, 215, 120, 0.6);
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(130deg, #1f2f5e, #a1301a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .range-box {
+            background: #1e293b;
+            color: white;
+            font-weight: 700;
+            font-size: 1.6rem;
+            padding: 12px 8px;
+            border-radius: 80px;
+            border: 3px solid #fbbf24;
+            box-shadow: inset 0 -3px 0 #0f172a, 0 8px 0 #0f172a;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: 0.15s;
+        }
+
+        .instructions {
+            background: #fef9e7;
+            padding: 18px 12px;
+            border-radius: 48px 48px 24px 24px;
+            margin-bottom: 20px;
+            border-left: 6px solid #2563eb;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .attempts {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: #fee2e2;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            padding: 8px 30px;
+            border-radius: 60px;
+            margin: 10px 0 16px;
+            color: #b91c1c;
+            border: 2px solid #ef4444;
+        }
+
+        .progress-container {
+            height: 14px;
+            background: #d1d5db;
+            border-radius: 20px;
+            margin: 8px 0 20px;
+            border: 1px solid #475569;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background: #22c55e;
+            transition: width 0.25s, background 0.3s;
+            border-radius: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 18px;
+            border: 4px solid #3b82f6;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            background: white;
+            transition: all 0.25s;
+            box-shadow: 0 6px 0 #1e3a8a;
+        }
+
+        .ice-blue {
+            background: #bae6fd !important;
+            border-color: #0284c7 !important;
+            box-shadow: 0 6px 0 #0c4a6e !important;
+        }
+
+        .bright-orange {
+            background: #fed7aa !important;
+            border-color: #f97316 !important;
+            box-shadow: 0 6px 0 #c2410c !important;
+        }
+
+        .burning-red {
+            background: #fecaca !important;
+            border-color: #dc2626 !important;
+            color: #7f1d1d !important;
+            box-shadow: 0 6px 0 #991b1b !important;
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 28px 0 10px;
+        }
+
+        button {
+            border: none;
+            padding: 16px 10px;
+            border-radius: 60px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.1s ease;
+            box-shadow: 0 8px 0 #0f172a;
+        }
+
+        button:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #0f172a;
+        }
+
+        #submitBtn {
+            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        #restartBtn {
+            background: linear-gradient(145deg, #b91c1c, #7f1d1d);
+            color: white;
+            display: none;
+        }
+
+        .feedback {
+            background: #f3f4f6;
+            padding: 18px 16px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 16px 0 0;
+            border-left: 8px solid #3b82f6;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .correct {
+            background: #d1fae5;
+            color: #065f46;
+            border-left-color: #10b981;
+            animation: softPulse 1s infinite alternate;
+        }
+
+        @keyframes softPulse {
+            from { opacity: 0.9; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.02); background: #a7f3d0; }
+        }
+
+        .win-range {
+            background: #14532d !important;
+            border-color: #facc15 !important;
+            color: #fef9c3 !important;
+        }
+
+        .footer-note {
+            font-size: 0.8rem;
+            margin-top: 20px;
+            color: #334155;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 16px; }
+            h1 { font-size: 1.8rem; }
+            input { font-size: 1.2rem; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ STRIKE RANGE</h1>
+        <div class="range-box" id="rangeDisplay">1 — 1000</div>
+        <div class="instructions">
+            🎯 Secret number between 1-1000<br>
+            🔥 9 attempts · Thermal color feedback
+        </div>
+        <div class="attempts">⏳ <span id="attemptsLeft">9</span> attempts left</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width:100%"></div>
+        </div>
+        
+        <input type="number" id="guessInput" placeholder="Enter your guess" inputmode="numeric">
+        
+        <div class="buttons-container">
+            <button id="submitBtn">🔥 SUBMIT GUESS</button>
+            <button id="restartBtn">↺ PLAY AGAIN</button>
+        </div>
+        
+        <div class="feedback" id="feedbackMsg">⚡ Enter your first guess</div>
+        
+        <div class="footer-note">
+            ❄️ Ice Blue (far) → 🧡 Bright Orange (close) → 🔴 Burning Red (very close ≤5)
+        </div>
+    </div>
+
+    <script>
+        // Strike Range Game Logic - Pure JavaScript
+        const MAX_ATTEMPTS = 9;
+        let secretNumber = Math.floor(Math.random() * 1000) + 1;
+        let attemptsLeft = MAX_ATTEMPTS;
+        let currentMin = 1, currentMax = 1000, gameActive = true;
+
+        const rangeDisplay = document.getElementById('rangeDisplay');
+        const attemptsSpan = document.getElementById('attemptsLeft');
+        const progressBar = document.getElementById('progressBar');
+        const guessInput = document.getElementById('guessInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+
+        function updateRangeText() {
+            rangeDisplay.textContent = `${currentMin} — ${currentMax}`;
+        }
+
+        function updateProgress() {
+            const percent = (attemptsLeft / MAX_ATTEMPTS) * 100;
+            progressBar.style.width = `${percent}%`;
+            if (percent <= 25) {
+                progressBar.style.background = '#ef4444';
+            } else if (percent <= 55) {
+                progressBar.style.background = '#f97316';
+            } else {
+                progressBar.style.background = '#22c55e';
+            }
+        }
+
+        function applyHeatColor(guess) {
+            guessInput.classList.remove('ice-blue', 'bright-orange', 'burning-red');
+            const dist = Math.abs(guess - secretNumber);
+            if (dist <= 5) {
+                guessInput.classList.add('burning-red');
+            } else if (dist <= 50) {
+                guessInput.classList.add('bright-orange');
+            } else {
+                guessInput.classList.add('ice-blue');
+            }
+        }
+
+        function terminateGame(win = false) {
+            gameActive = false;
+            guessInput.disabled = true;
+            submitBtn.style.display = 'none';
+            restartBtn.style.display = 'block';
+
+            if (win) {
+                rangeDisplay.textContent = `🎉 WINNER! Number was ${secretNumber} 🎉`;
+                rangeDisplay.classList.add('win-range');
+                feedbackDiv.innerHTML = '🎉🔥 PERFECT GUESS! 🔥🎉';
+                feedbackDiv.className = 'feedback correct';
+            } else {
+                rangeDisplay.textContent = `💀 GAME OVER · Number was ${secretNumber}`;
+                rangeDisplay.style.background = '#2d1a1a';
+                feedbackDiv.innerHTML = `😔 Out of attempts! The number was ${secretNumber}`;
+            }
+        }
+
+        function handleGuess() {
+            if (!gameActive) return;
+            
+            const guess = parseInt(guessInput.value);
+            
+            if (isNaN(guess)) {
+                feedbackDiv.innerHTML = '⚠️ Please enter a valid number!';
+                guessInput.value = '';
+                return;
+            }
+            
+            if (guess < 1 || guess > 1000) {
+                feedbackDiv.innerHTML = '⚠️ Number must be between 1 and 1000!';
+                guessInput.value = '';
+                return;
+            }
+            
+            if (guess < currentMin || guess > currentMax) {
+                feedbackDiv.innerHTML = `⚠️ Outside range! Guess between ${currentMin}-${currentMax}`;
+                guessInput.value = '';
+                return;
+            }
+
+            attemptsLeft--;
+            attemptsSpan.textContent = attemptsLeft;
+            updateProgress();
+            applyHeatColor(guess);
+
+            if (guess === secretNumber) {
+                terminateGame(true);
+            } else if (attemptsLeft === 0) {
+                terminateGame(false);
+            } else {
+                if (guess < secretNumber) {
+                    currentMin = Math.max(currentMin, guess + 1);
+                    feedbackDiv.innerHTML = `📈 ${guess} is TOO LOW! Range updated.`;
+                } else {
+                    currentMax = Math.min(currentMax, guess - 1);
+                    feedbackDiv.innerHTML = `📉 ${guess} is TOO HIGH! Range updated.`;
+                }
+                updateRangeText();
+                guessInput.value = '';
+                feedbackDiv.style.background = '#f3f4f6';
+            }
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        submitBtn.addEventListener('click', handleGuess);
+        restartBtn.addEventListener('click', restartGame);
+        
+        guessInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && gameActive) {
+                handleGuess();
+            }
+        });
+
+        // Focus input on page load
+        guessInput.focus();
+        
+        console.log('🎮 StrikeRange Ready!');
+    </script>
+</body>
+</html>
